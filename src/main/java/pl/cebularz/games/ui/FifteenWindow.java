@@ -117,8 +117,9 @@ public final class FifteenWindow implements Program {
             k.rect(0, 0, 1, cell, Color.WHITE);
             k.rect(cell - 1, 0, 1, cell, Color.BLACK);
             k.rect(0, cell - 1, cell, 1, Color.BLACK);
-            k.text(String.valueOf(t), 4, 12, Color.BLACK, Pix.SMALL);
-            k.text(String.valueOf(t), 3, 11, Color.WHITE, Pix.SMALL);
+            String number = String.valueOf(t); // on a dark box, because the picture has light and dark places
+            k.rect(2, 2, k.width(number, Pix.SMALL) + 4, 12, Pix.NAVY);
+            k.text(number, 4, 12, Color.WHITE, Pix.SMALL);
         }
         buttons.paint(p);
     }

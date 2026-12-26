@@ -7,9 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import pl.cebularz.games.fifteen.Board;
 import pl.cebularz.games.fifteen.Layers;
 import pl.cebularz.games.fifteen.Optimal;
@@ -123,5 +127,19 @@ class FifteenWindowTest {
         assertTrue(real.looking());
         assertTrue(Thread.getAllStackTraces().keySet().stream().anyMatch(t -> t.getName().equals("hint") && t.isDaemon() && t != Thread.currentThread()));
         real.stop();
+    }
+
+    @ParameterizedTest @ValueSource(ints = {4, 5, 6}) void everyNumberIsWhiteOnADarkBox(int n) {
+        w.start(Board.solved(n));
+        Pix p = new Pix(w.width(), w.height());
+        w.paint(p);
+        int cell = 160 / n;
+        for (int i = 0; i < n * n - 1; i++) {
+            int x = 4 + i % n * cell + 2, y = 4 + i / n * cell + 2, wide = p.width(String.valueOf(i + 1), Pix.SMALL) + 4;
+            assertTrue(wide < cell - 3, "the number needs the whole tile");
+            Set<Integer> colours = new HashSet<>();
+            for (int k = 0; k < wide * 12; k++) colours.add(p.image.getRGB(x + k % wide, y + k / wide) & 0xffffff);
+            assertEquals(Set.of(0x000080, 0xffffff), colours, "tile " + (i + 1));
+        }
     }
 }
