@@ -26,9 +26,9 @@ public final class App extends JComponent {
 
     private App() {
         Rectangle room = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
-        boolean large = room.width >= 2 * WIDE && room.height >= 2 * HIGH + 40;
         int zoom = room.width >= 2 * Desktop.W && room.height >= 2 * Desktop.H + 40 ? 2 : 1;
-        setPreferredSize(large ? new Dimension(2 * WIDE, 2 * HIGH) : new Dimension(zoom * Desktop.W, zoom * Desktop.H));
+        boolean wide = room.width >= zoom * WIDE && room.height >= zoom * HIGH + 40;
+        setPreferredSize(new Dimension(zoom * (wide ? WIDE : Desktop.W), zoom * (wide ? HIGH : Desktop.H)));
         setMinimumSize(new Dimension(Desktop.W, Desktop.H));
         setFocusable(true);
         setFocusTraversalKeysEnabled(false);
