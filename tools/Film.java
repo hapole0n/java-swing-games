@@ -10,7 +10,7 @@ import pl.cebularz.games.ui.Pix;
 
 /**
  * Films the real program without a display: java -cp target/classes tools/Film.java FOLDER FRAMES STEPS SEED WHAT ...
- * PROGRAM:X:Y opens a program that plays itself. 840x460 sets the size of the screen. skip=600 lets 600 steps pass before the film.
+ * PROGRAM:X:Y opens a program that plays itself, PROGRAM:X:Y:person one that waits for a person. 840x460 sets the size of the screen. skip=600 lets 600 steps pass before the film.
  * STEP@click:X:Y, STEP@double:X:Y and STEP@type:TEXT are a person: the mouse goes there and presses. A film shows the pointer
  * only when there is such a person, because in the real program the operating system draws it.
  */
@@ -39,7 +39,7 @@ class Film {
                 acts.add(new Act(Integer.parseInt(p[0]), p[1], text ? -1 : Integer.parseInt(p[2]), text ? -1 : Integer.parseInt(p[3]), text ? p[2] : ""));
             } else {
                 String[] p = s.split(":");
-                d.open(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]), true);
+                d.open(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]), p.length == 3);
             }
         }
         Pix screen = new Pix(d.width(), d.height());
