@@ -108,7 +108,11 @@ public final class DivideWindow implements Program {
         if (mood == Mood.ASLEEP) { p.text("z", x + 50, y + 8 - quiet / 40 % 3, Color.BLACK, Pix.BOLD); p.text("z", x + 58, y + 1 - quiet / 40 % 3, Color.BLACK, Pix.SMALL); }
     }
 
-    @Override public String status() { return mood == Mood.AFRAID ? "the cat is frightened" : mood == Mood.ASLEEP ? "the cat sleeps" : "digits in brackets repeat for ever"; }
+    @Override public String status() {
+        if (mood == Mood.AFRAID) return "the cat is frightened";
+        if (mood == Mood.ASLEEP) return "the cat sleeps";
+        return result.isEmpty() ? "two whole numbers, then Enter" : result.contains("(") ? "digits in brackets repeat for ever" : "no digits after these";
+    }
     @Override public String title() { return "divide"; }
     @Override public String icon() { return "question"; }
     @Override public int width() { return 226; }
