@@ -15,4 +15,6 @@ public interface Program {
     default void type(char c) { }
     /** The computer plays: called instead of a person, as often as step. */
     default void demo() { }
+    /** Is there anything the computer could play? */
+    default boolean plays() { return true; }
 }

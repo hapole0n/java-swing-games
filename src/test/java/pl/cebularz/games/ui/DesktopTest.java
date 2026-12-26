@@ -1,11 +1,15 @@
 package pl.cebularz.games.ui;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.awt.Rectangle;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -61,5 +65,90 @@ class DesktopTest {
         assertEquals("0.(142857)", w.result());
         for (char c : "\b0\n".toCharArray()) d.type(c);
         assertEquals("division by zero", w.result());
+    }
+
+    private static final int START_X = 30, ALL_PLAY = 5 * 22 + 11 + 22, CLOSE_ALL = ALL_PLAY + 22;
+
+    /** Opens the start menu and presses the item that lies this many pixels under the first line of the menu. */
+    private static void menu(Desktop d, int below) {
+        int bar = d.height() - Desktop.BAR;
+        d.press(START_X, bar + 15, false);
+        d.release();
+        d.press(START_X, bar - 8 * 22 - 3 + below, false);
+        d.release();
+    }
+
+    @Test void theStartMenuLetsAllFivePlayAndClosesThem() {
+        Desktop d = new Desktop(new Random(3));
+        menu(d, ALL_PLAY);
+        for (int i = 0; i < 100; i++) d.step();
+        assertEquals(5, d.windows());
+        assertTrue(d.topPlaysItself());
+        menu(d, CLOSE_ALL);
+        assertEquals(0, d.windows());
+        menu(d, 11);
+        assertInstanceOf(FifteenWindow.class, d.top());
+        assertFalse(d.topPlaysItself());
+    }
+
+    @Test void onALargeScreenNoWindowCoversAnother() {
+        Desktop d = new Desktop(new Random(3));
+        d.resize(840, 460);
+        d.playAll();
+        for (int i = 0; i < 120; i++) d.step();
+        List<Rectangle> r = d.places();
+        assertEquals(6, r.size());
+        Rectangle free = new Rectangle(72, 0, 768, 460 - Desktop.BAR);
+        for (int i = 0; i < 6; i++) {
+            assertTrue(free.contains(r.get(i)), "window " + i + " " + r.get(i));
+            for (int k = 0; k < i; k++) assertFalse(r.get(i).intersects(r.get(k)), i + " covers " + k);
+        }
+    }
+
+    @Test void theArrowInTheTitleBarStartsAndStopsTheComputer() {
+        Desktop d = new Desktop(new Random(2));
+        MemoryWindow m = assertInstanceOf(MemoryWindow.class, d.open(1, 100, 10, false));
+        for (int i = 0; i < 600; i++) d.step();
+        assertEquals(0, m.game().turns());
+        int arrow = 100 + m.width() + 8 - 30;
+        d.press(arrow, 20, false);
+        assertTrue(d.topPlaysItself());
+        for (int i = 0; i < 600; i++) d.step();
+        long turns = m.game().turns();
+        assertTrue(turns > 3);
+        d.press(arrow, 20, false);
+        assertFalse(d.topPlaysItself());
+        for (int i = 0; i < 600; i++) d.step();
+        assertEquals(turns, m.game().turns());
+    }
+
+    @Test void theTaskBarBringsAWindowToTheTop() {
+        Desktop d = new Desktop(new Random(2));
+        Program first = d.open(0, 100, 10, false);
+        Program second = d.open(1, 120, 30, false);
+        assertEquals(second, d.top());
+        d.press(80, Desktop.H - 10, false);
+        assertEquals(first, d.top());
+    }
+
+    @Test void manyWindowsLeaveTheClockFree() {
+        Desktop d = new Desktop(new Random(2));
+        d.setClock("12:26");
+        Pix p = new Pix(Desktop.W, Desktop.H);
+        d.paint(p);
+        int[] before = p.image.getRGB(Desktop.W - 56, Desktop.H - 26, 56, 26, null, 0, 56);
+        for (int i = 0; i < 12; i++) d.open(i % 5, 100, 10, false);
+        d.paint(p);
+        assertArrayEquals(before, p.image.getRGB(Desktop.W - 56, Desktop.H - 26, 56, 26, null, 0, 56));
+    }
+
+    @Test void aSmallerScreenBringsTheWindowsBack() {
+        Desktop d = new Desktop(new Random(2));
+        d.resize(1200, 800);
+        d.open(3, 1100, 700, false);
+        d.resize(100, 100);
+        assertEquals(Desktop.W, d.width());
+        assertEquals(Desktop.H, d.height());
+        assertTrue(d.places().getFirst().intersects(new Rectangle(0, 0, Desktop.W, Desktop.H - Desktop.BAR)));
     }
 }
