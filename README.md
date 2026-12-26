@@ -8,7 +8,7 @@
 
 # Desktop games
 
-In May and June 2025 I wrote small Swing programs for a Java course. A year and a half later I looked at them again and found that half of the shuffled puzzles could not be solved at all (50.1 % of 200 000 boards). So I wrote all five again, on one small desktop, and gave each of them a player: the film above is the real program at its real speed, nobody touches the games.
+These five small Swing programs come from a Java course in May and June 2025. A year and a half later I looked at them again and found that half of the shuffled puzzles could not be solved at all (50.1 % of 200 000 boards). So all five got a new version on one small desktop, and each of them got a player: the film above is the real program at its real speed, nobody touches the games.
 
 ```sh
 mvn -q package
