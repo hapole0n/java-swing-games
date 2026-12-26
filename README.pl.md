@@ -8,7 +8,7 @@
 
 # Gry na pulpicie
 
-W maju i czerwcu 2025 na zajęcia z Javy napisałem kilka małych programów w Swingu. Półtora roku później zajrzałem do nich jeszcze raz i okazało się, że połowy wylosowanych układanek w ogóle nie dało się ułożyć (50,1 % z 200 000 plansz). Napisałem więc całą piątkę od nowa, na jednym małym pulpicie, i każdemu programowi dodałem gracza. Film u góry pokazuje prawdziwy program w normalnym tempie, gier nikt nie dotyka.
+Te pięć małych programów w Swingu pochodzi z zajęć z Javy, z maja i czerwca 2025. Półtora roku później zajrzałem do nich jeszcze raz i okazało się, że połowy wylosowanych układanek w ogóle nie dało się ułożyć (50,1 % z 200 000 plansz). Cała piątka powstała więc od nowa, na jednym małym pulpicie, i każdy program dostał gracza. Film u góry pokazuje prawdziwy program w normalnym tempie, gier nikt nie dotyka.
 
 ```sh
 mvn -q package
