@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.Executor;
 import java.util.function.Supplier;
 
 /** Icons, windows, a start menu and a task bar on a screen of 640 by 400 pixels or more. Knows nothing about Swing, so it can be tested and filmed without a display. */
@@ -40,8 +41,11 @@ public final class Desktop {
     private int dx, dy, mx, my, selected = -1, opened, pause;
     private String clock;
 
-    public Desktop(Random random) {
-        icons.add(new Icon("tiles", "Fifteen", () -> new FifteenWindow(random)));
+    public Desktop(Random random) { this(random, FifteenWindow.BACKGROUND); }
+
+    /** Long calculations are given to this executor. */
+    public Desktop(Random random, Executor background) {
+        icons.add(new Icon("tiles", "Fifteen", () -> new FifteenWindow(random, background)));
         icons.add(new Icon("photos", "Memory", () -> new MemoryWindow(random)));
         icons.add(new Icon("cebularz", "Bouncer", () -> new BounceWindow(random)));
         icons.add(new Icon("joystick", "Runner", () -> new RunnerWindow(random)));
@@ -71,7 +75,7 @@ public final class Desktop {
         for (int i = 0; i < ABOUT; i++) waiting.add(i);
     }
 
-    public void closeAll() { windows.clear(); waiting.clear(); dragged = null; pause = 0; }
+    public void closeAll() { for (Window q : windows) q.program.stop(); windows.clear(); waiting.clear(); dragged = null; pause = 0; }
 
     /** Opens the program with this number. With demo the computer plays it until somebody clicks into the window. */
     public Program open(int icon, int x, int y, boolean demo) {
@@ -104,11 +108,11 @@ public final class Desktop {
             if (!w.has(x, y)) continue;
             windows.remove(i);
             int cx = x - w.x, cy = y - w.y;
-            if (cy < 22 && cx > w.w() - 21) return; // closed
+            if (cy < 22 && cx > w.w() - 21) { w.program.stop(); return; } // closed
             windows.add(w);
-            if (cy < 22 && cx > w.w() - 40 && w.program.plays()) w.demo = !w.demo;
+            if (cy < 22 && cx > w.w() - 40 && w.program.plays()) { if (w.demo) takeOver(w); else w.demo = true; }
             else if (cy < 22) { dragged = w; dx = cx; dy = cy; }
-            else { w.demo = false; w.program.press(cx - 4, cy - 22); }
+            else { takeOver(w); w.program.press(cx - 4, cy - 22); }
             return;
         }
         for (int i = 0; i < icons.size(); i++)
@@ -117,6 +121,9 @@ public final class Desktop {
                 if (twice) openNext(i);
             }
     }
+
+    /** From now on a person plays. */
+    private static void takeOver(Window w) { if (w.demo) w.program.stop(); w.demo = false; }
 
     private void pressBar(int x) {
         if (x < 66) { menu.toggle(); return; }
@@ -138,7 +145,7 @@ public final class Desktop {
     }
 
     public void release() { dragged = null; for (Window w : windows) w.program.release(); }
-    public void type(char c) { if (!windows.isEmpty()) { Window w = windows.getLast(); w.demo = false; w.program.type(c); } }
+    public void type(char c) { if (!windows.isEmpty()) { Window w = windows.getLast(); takeOver(w); w.program.type(c); } }
     public void setClock(String text) { clock = text; }
     public int windows() { return windows.size(); }
     public int width() { return w; }

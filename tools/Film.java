@@ -13,11 +13,14 @@ import pl.cebularz.games.ui.Pix;
  * PROGRAM:X:Y opens a program that plays itself, PROGRAM:X:Y:person one that waits for a person. 840x460 sets the size of the screen. skip=600 lets 600 steps pass before the film.
  * STEP@click:X:Y, STEP@double:X:Y and STEP@type:TEXT are a person: the mouse goes there and presses. A film shows the pointer
  * only when there is such a person, because in the real program the operating system draws it.
+ * The program looks for a hint in another thread, which takes a different time on every computer. In a film the answer always comes
+ * after THINKING steps, so the same words give the same film.
  */
 class Film {
     private record Act(int step, String what, int x, int y, String text) { }
 
     private static final int WAY = 45; // steps that the mouse needs from one place to the next
+    private static final int THINKING = 90;
     private static final String[] POINTER = {
         "K...........", "KK..........", "KWK.........", "KWWK........", "KWWWK.......", "KWWWWK......", "KWWWWWK.....", "KWWWWWWK....", "KWWWWWWWK...",
         "KWWWWWWWWK..", "KWWWWWKKKKK.", "KWWKWWK.....", "KWK.KWWK....", "KK..KWWK....", "K....KWWK...", ".....KWWK...", "......KK...."};
@@ -26,7 +29,9 @@ class Film {
         File dir = new File(a[0]);
         dir.mkdirs();
         int frames = Integer.parseInt(a[1]), steps = Integer.parseInt(a[2]), skip = 0;
-        Desktop d = new Desktop(new Random(Long.parseLong(a[3])));
+        List<Runnable> asked = new ArrayList<>();
+        Desktop d = new Desktop(new Random(Long.parseLong(a[3])), asked::add);
+        int thinking = 0;
         d.setClock("12:26");
         List<Act> acts = new ArrayList<>();
         for (int i = 4; i < a.length; i++) {
@@ -60,6 +65,7 @@ class Film {
                 if (q.x >= 0) d.press(q.x, q.y, q.what.equals("double"));
                 else for (char c : q.text.replace("ENTER", "\n").replace("TAB", "\t").toCharArray()) d.type(c);
             }
+            if (!asked.isEmpty() && ++thinking > THINKING) { asked.removeFirst().run(); thinking = 0; }
             d.step();
             if (now < skip || (now - skip) % steps != 0) continue;
             d.paint(screen);

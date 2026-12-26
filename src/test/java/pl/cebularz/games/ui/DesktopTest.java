@@ -8,11 +8,13 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Rectangle;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
+import pl.cebularz.games.fifteen.Board;
 
 /** Everything here runs without a display. */
 class DesktopTest {
@@ -150,5 +152,44 @@ class DesktopTest {
         assertEquals(Desktop.W, d.width());
         assertEquals(Desktop.H, d.height());
         assertTrue(d.places().getFirst().intersects(new Rectangle(0, 0, Desktop.W, Desktop.H - Desktop.BAR)));
+    }
+
+    @Test void theOtherWindowsGoOnWhileAHintIsCalculatedAndClosingStopsIt() {
+        List<Runnable> later = new ArrayList<>();
+        Desktop d = new Desktop(new Random(4), later::add);
+        FifteenWindow f = assertInstanceOf(FifteenWindow.class, d.open(0, 100, 150, false));
+        RunnerWindow r = assertInstanceOf(RunnerWindow.class, d.open(3, 300, 0, true));
+        d.press(100 + 4 + 200, 150 + 22 + 103, false); // Hint
+        d.release();
+        assertEquals(1, later.size());
+        for (int i = 0; i < 600; i++) d.step();
+        assertTrue(f.looking());
+        assertEquals(600, r.game().steps());
+        assertFalse(r.game().over());
+        d.press(100 + f.width() + 8 - 10, 150 + 10, false); // the cross
+        assertEquals(1, d.windows());
+        assertFalse(f.looking());
+
+        FifteenWindow g = assertInstanceOf(FifteenWindow.class, d.open(0, 100, 150, false));
+        g.hint();
+        assertTrue(g.looking());
+        d.closeAll();
+        assertFalse(g.looking());
+    }
+
+    @Test void theRedSquareAndAClickEndTheSolutionOfTheComputer() {
+        for (boolean square : new boolean[]{true, false}) {
+            Desktop d = new Desktop(new Random(3));
+            FifteenWindow f = assertInstanceOf(FifteenWindow.class, d.open(0, 100, 10, true));
+            for (int i = 0; i < 60; i++) d.step();
+            assertTrue(d.topPlaysItself());
+            if (square) d.press(100 + f.width() + 8 - 30, 20, false); else d.press(130, 80, false);
+            d.release();
+            assertFalse(d.topPlaysItself());
+            for (int i = 0; i < 6; i++) d.step(); // the tile that is on its way arrives
+            Board b = f.board();
+            for (int i = 0; i < 1000; i++) d.step();
+            assertEquals(b, f.board());
+        }
     }
 }

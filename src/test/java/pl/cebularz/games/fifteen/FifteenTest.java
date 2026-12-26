@@ -3,6 +3,7 @@ package pl.cebularz.games.fifteen;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -11,6 +12,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -93,6 +97,15 @@ class FifteenTest {
     @Test void theLimitOfNodesStopsTheSearch() {
         assertEquals(null, new Optimal(Optimal.Guide.TILES, 1000).solve(Board.shuffled(4, new Random(2))));
         assertNotNull(new Optimal(Optimal.Guide.TILES, 1000).solve(Board.solved(4)));
+    }
+
+    /** With the simplest guide and without a limit this search would take hours. */
+    @Test void aSearchInAnotherThreadCanBeStopped() throws Exception {
+        Optimal o = new Optimal(Optimal.Guide.TILES);
+        CompletableFuture<Optimal.Result> r = CompletableFuture.supplyAsync(() -> o.solve(Board.shuffled(4, new Random(2))));
+        assertThrows(TimeoutException.class, () -> r.get(200, TimeUnit.MILLISECONDS));
+        o.stop();
+        assertNull(r.get(20, TimeUnit.SECONDS));
     }
 
     @Test void wrongBoardsAreRefused() {
