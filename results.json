@@ -1,0 +1,21 @@
+{
+  "unsolvable_after_a_plain_shuffle": 0.5008,
+  "eight_puzzle": {"boards": 300, "mean_length": 22.00, "mean_nodes": {"tiles": 86589, "manhattan": 2063, "manhattan_conflict": 1004}},
+  "fifteen_nodes_by_length": [
+    {"from": 8, "boards": 97, "manhattan_conflict": 12, "manhattan": 12, "tiles": 29},
+    {"from": 12, "boards": 92, "manhattan_conflict": 29, "manhattan": 33, "tiles": 194},
+    {"from": 16, "boards": 110, "manhattan_conflict": 81, "manhattan": 124, "tiles": 1775},
+    {"from": 20, "boards": 120, "manhattan_conflict": 344, "manhattan": 655, "tiles": null},
+    {"from": 24, "boards": 151, "manhattan_conflict": 1062, "manhattan": 2656, "tiles": null},
+    {"from": 28, "boards": 184, "manhattan_conflict": 4506, "manhattan": 13127, "tiles": null},
+    {"from": 32, "boards": 208, "manhattan_conflict": 23920, "manhattan": 95594, "tiles": null},
+    {"from": 36, "boards": 217, "manhattan_conflict": 57939, "manhattan": 289895, "tiles": null},
+    {"from": 40, "boards": 176, "manhattan_conflict": 193884, "manhattan": null, "tiles": null},
+    {"from": 44, "boards": 25, "manhattan_conflict": 570808, "manhattan": null, "tiles": null}
+  ],
+  "layers_4": {"mean_moves": 84.6, "mean_ms": 2.19},
+  "layers_5": {"mean_moves": 198.1, "mean_ms": 3.53},
+  "layers_6": {"mean_moves": 377.2, "mean_ms": 9.49},
+  "memory_12_pairs_mean_turns": 18.85,
+  "runner_bot": {"games": 50, "shortest_minutes": 60.0, "mean_boxes": 3844}
+}
