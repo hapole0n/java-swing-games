@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.OptionalLong;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
@@ -41,5 +42,27 @@ class BouncerTest {
             assertTrue(p.x() >= 0 && p.x() <= 40 && p.y() >= 0 && p.y() <= 60);
         }
         assertEquals(300, p.steps());
+    }
+
+    @Test void theDrawnWayIsTheWayOfThePicture() {
+        Random r = new Random(9);
+        for (int i = 0; i < 200; i++) {
+            int a = 5 + r.nextInt(60), b = 5 + r.nextInt(60);
+            Bouncer p = new Bouncer(a, b, r.nextInt(a + 1), r.nextInt(b + 1));
+            OptionalLong t = p.untilCorner();
+            if (t.isEmpty()) continue;
+            List<int[]> way = p.path(Integer.MAX_VALUE);
+            long steps = 0;
+            for (int k = 1; k < way.size(); k++) {
+                int n = Math.abs(way.get(k)[0] - way.get(k - 1)[0]);
+                assertEquals(n, Math.abs(way.get(k)[1] - way.get(k - 1)[1]));
+                for (int q = 0; q < n; q++) p.step();
+                steps += n;
+                assertEquals(way.get(k)[0], p.x());
+                assertEquals(way.get(k)[1], p.y());
+            }
+            assertEquals(t.getAsLong(), steps);
+            assertEquals(1, p.corners());
+        }
     }
 }

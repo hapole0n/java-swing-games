@@ -102,6 +102,8 @@ public final class Pix {
         text(text, x + (w - width(text, UI)) / 2 + o, y + h / 2 + 4 + o, Color.BLACK, UI);
     }
 
+    public void line(int x0, int y0, int x1, int y1, Color c) { g.setColor(c); g.drawLine(x0, y0, x1, y1); }
+
     /** y is the line on which the letters stand. */
     public void text(String s, int x, int y, Color c, Font f) { g.setColor(c); g.setFont(f); g.drawString(s, x, y); }
     public int width(String s, Font f) { return g.getFontMetrics(f).stringWidth(s); }

@@ -1,5 +1,7 @@
 package pl.cebularz.games.bounce;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.OptionalLong;
 
 /**
@@ -52,6 +54,23 @@ public final class Bouncer {
         long m = b / g, k = m == 1 ? 0 : Math.floorMod((q - p) / g % m * inverse(a / g % m, m), m);
         long t = p + a * k;
         return OptionalLong.of(t);
+    }
+
+    /** Where the picture is now and the points where it will turn, up to the next corner, at most this many turns. */
+    public List<int[]> path(int turns) {
+        List<int[]> p = new ArrayList<>();
+        int px = x, py = y, vx = dx, vy = dy;
+        p.add(new int[]{px, py});
+        for (int i = 0; i < turns; i++) {
+            if (px + vx < 0 || px + vx > a) vx = -vx;
+            if (py + vy < 0 || py + vy > b) vy = -vy;
+            int n = Math.min(vx > 0 ? a - px : px, vy > 0 ? b - py : py);
+            px += n * vx;
+            py += n * vy;
+            p.add(new int[]{px, py});
+            if ((px == 0 || px == a) && (py == 0 || py == b)) break;
+        }
+        return p;
     }
 
     static long gcd(long a, long b) { return b == 0 ? a : gcd(b, a % b); }

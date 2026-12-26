@@ -15,11 +15,15 @@ public final class Optimal {
     private byte[] c;
     private int[] path;
     private long nodes;
+    private volatile boolean stopped;
 
     public Optimal(Guide guide) { this(guide, Long.MAX_VALUE); }
     public Optimal(Guide guide, long limit) { this.guide = guide; this.limit = limit; }
 
-    /** The cells to press one after another, or null when the limit of nodes was reached. */
+    /** Ends a search that runs in another thread: solve() returns null soon after that. */
+    public void stop() { stopped = true; }
+
+    /** The cells to press one after another, or null when the limit of nodes was reached or the search was stopped. */
     public Result solve(Board start) {
         if (!start.solvable()) throw new IllegalArgumentException("this position has no solution");
         n = start.size();
@@ -43,7 +47,7 @@ public final class Optimal {
         int h = estimate(c, n, guide), f = depth + h;
         if (f > bound) return f;
         if (h == 0) { path[depth] = -1; return -1; }
-        if (++nodes > limit) return Integer.MAX_VALUE;
+        if (++nodes > limit || stopped) return Integer.MAX_VALUE;
         int best = Integer.MAX_VALUE;
         int row = hole / n, col = hole % n;
         for (int d = 0; d < 4; d++) {
@@ -62,7 +66,7 @@ public final class Optimal {
             c[hole] = 0;
             if (r < 0) return -1;
             best = Math.min(best, r);
-            if (nodes > limit) return Integer.MAX_VALUE;
+            if (nodes > limit || stopped) return Integer.MAX_VALUE;
         }
         return best;
     }

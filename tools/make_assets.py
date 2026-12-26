@@ -1,6 +1,6 @@
 """Pictures of the readme. Everything inside the windows is filmed from the real program, played by its own bots.
 
-mvn -q compile && python tools/make_assets.py [banner games chart]"""
+mvn -q compile && python tools/make_assets.py [banner fifteen memory bouncer runner divide chart]"""
 from __future__ import annotations
 
 import json
@@ -15,7 +15,6 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "style"))
-from okna import BLACK, NAVY, Screen  # noqa: E402
 from wykres import okno, plt  # noqa: E402
 
 OUT = ROOT / "docs" / "assets"
@@ -32,10 +31,10 @@ def film(frames, steps, seed, *programs):
 
 
 class Gif:
-    """One byte per pixel and a common palette of at most 256 exact colours, written at 2x."""
+    """One byte per pixel and a common palette of at most 256 exact colours, every pixel enlarged a whole number of times."""
 
-    def __init__(self):
-        self.index, self.frames = {}, []
+    def __init__(self, zoom=2):
+        self.index, self.frames, self.zoom = {}, [], zoom
 
     def add(self, im):
         a = np.asarray(im).astype(np.uint32)
@@ -48,7 +47,7 @@ class Gif:
         pal = [v for c in self.index for v in (c >> 16, (c >> 8) & 255, c & 255)]
         ims = []
         for f in self.frames:
-            p = Image.fromarray(np.repeat(np.repeat(f, 2, 0), 2, 1), "P")
+            p = Image.fromarray(f.repeat(self.zoom, 0).repeat(self.zoom, 1), "P")
             p.putpalette(pal + [0] * (768 - len(pal)))
             ims.append(p)
         ims[0].save(path, save_all=True, append_images=ims[1:], duration=ms, loop=0, optimize=False, disposal=1)
@@ -58,29 +57,48 @@ class Gif:
 
 
 def banner():
-    base = Screen(840, 280)
-    c = base.window(10, 10, 292, 236, "desktop-games", "joystick", active=False, menu=["File", "Edit", "View", "Help"], status=["Java 21", "Swing, 40 tests"])
-    base.text(c.x + 14, c.y + 10, "Desktop games", "h1s", NAVY)
-    base.lines(c.x + 14, c.y + 54, ["Five small programs", "on one old desktop."], "lead", BLACK, 19)
-    for i, (ic, t) in enumerate([("tiles", "a puzzle that is always solvable"), ("cebularz", "the exact time to the next corner"), ("question", "a cat that divides")]):
-        base.icon(ic, c.x + 14, c.y + 104 + i * 21, 16)
-        base.text(c.x + 38, c.y + 105 + i * 21, t, "ui")
-    base.taskbar([("joystick", "desktop-games"), ("tiles", "fifteen"), ("joystick", "runner")], "26.12.2026", active=2)
+    """One loop: somebody opens the start menu, all five play, everything is closed. The file begins in the middle, where all windows are open."""
+    k = 3  # steps for a frame, 20 frames in a second: the speed of the real program
+    end = 1110
+    shots = list(film(end // k, k, 12, "840x460", "60@click:30:447", "125@click:70:396", "970@click:30:447", "1035@click:70:418", f"{end - 5}@click:420:276"))
+    first = 600 // k
+    shots = shots[first:] + shots[:first]
     gif = Gif()
-    for i, im in enumerate(film(96, 5, 31, "0:84:10", "3:290:78")):
-        s = base.copy()
-        s.im.paste(im.crop((78, 0, 78 + 530, 250)), (308, 0))
-        gif.add(s.im)
-        if i == 60:
-            s.save(OUT / "banner.png")
-    gif.save(OUT / "banner.gif", 90)
-
-
-def games():
-    gif = Gif()
-    for im in film(110, 7, 6, "1:84:8", "4:350:6", "2:366:158"):
+    for im in shots:
         gif.add(im)
-    gif.save(OUT / "desktop.gif", 110)
+    gif.save(OUT / "banner.gif", 50)
+    shots[0].resize((1680, 920), Image.NEAREST).save(OUT / "banner.png", optimize=True)
+
+
+def window(name, frames, steps, seed, *what, at=(96, 14), size):
+    """A film of one window with a small piece of the desktop around it, 336 pixels wide, four times enlarged."""
+    w, h = size
+    x, y = at[0] - (336 - w) // 2, at[1] - 8
+    gif = Gif(4)
+    for im in film(frames, steps, seed, "840x460", *what):
+        gif.add(im.crop((x, y, x + 336, y + h + 16)))
+    gif.save(OUT / f"{name}.gif", round(1000 / 60 * steps / 10) * 10)
+
+
+def fifteen():
+    """A person: two hints, then Solve, then a board of 5 by 5 and Solve again."""
+    window("fifteen", 490, 4, 8, "0:200:20:person", "60@click:409:145", "215@click:409:145", "365@click:409:171", "910@click:409:83", "965@click:409:171", at=(200, 20), size=(250, 213))
+
+
+def memory():
+    window("memory", 330, 6, 6, "1:200:20", at=(200, 20), size=(254, 247))
+
+
+def bouncer():
+    window("bouncer", 340, 3, 4, "2:200:20", at=(200, 20), size=(252, 211))
+
+
+def runner():
+    window("runner", 300, 3, 31, "3:200:20", "skip=3000", at=(200, 20), size=(316, 165))
+
+
+def divide():
+    window("divide", 316, 6, 8, "4:200:20", at=(200, 20), size=(234, 173))
 
 
 def chart():
@@ -98,5 +116,5 @@ def chart():
 
 
 if __name__ == "__main__":
-    for name in sys.argv[1:] or ["banner", "games", "chart"]:
+    for name in sys.argv[1:] or ["banner", "fifteen", "memory", "bouncer", "runner", "divide", "chart"]:
         globals()[name]()
