@@ -19,7 +19,7 @@ Potrzebne są JDK 21 i Maven, innych bibliotek nie ma. Z opcją `--play` wszystk
 
 ## Fifteen, układanka
 
-<img src="docs/assets/fifteen.gif" width="672" alt="Dwie podpowiedzi, potem program układa planszę 4 na 4 w 81 ruchach i 5 na 5 w 175 ruchach">
+<img src="docs/assets/fifteen.gif" width="672" alt="Dwie podpowiedzi, każda po krótkim szukaniu, potem program układa planszę 4 na 4 w 81 ruchach i 5 na 5 w 175 ruchach">
 
 **Dlaczego połowa układanek nie miała rozwiązania.** Stary program mieszał kafelki przez `Collections.shuffle`. Ruch w lewo lub w prawo nie zmienia kolejności kafelków, a ruch w górę lub w dół przenosi jeden kafelek nad n - 1 innymi. Dlatego na planszy 4 x 4 liczba inwersji (par w złej kolejności) powiększona o numer wiersza z dziurą zawsze zachowuje parzystość. Zwykłe tasowanie trafia w dobrą parzystość tylko w połowie przypadków. Nowy program tasuje tak samo, a gdy parzystość się nie zgadza, zamienia raz dwa kafelki. Każde rozwiązywalne ustawienie jest nadal tak samo prawdopodobne.
 
@@ -37,11 +37,13 @@ Test przechodzi przez wszystkie 181 440 ustawień układanki 3 x 3 i sprawdza, �
 
 Konflikt w linii to dwa kafelki we własnym wierszu, ale w złej kolejności. Jeden musi zejść z drogi i wrócić, co kosztuje dwa dodatkowe ruchy. Na losowej planszy 4 x 4 nawet z najlepszym oszacowaniem liczenie może trwać za długo, więc po dwóch milionach ustawień podpowiedź daje drugi algorytm, ten sam, który działa pod przyciskiem `Solve`. Układa on linia po linii, tak jak człowiek, na planszy 4 x 4 potrzebuje średnio 85 ruchów i odpowiada w kilka milisekund.
 
+Szukanie działa we własnym wątku, więc pozostałe gry toczą się dalej, a drugie kliknięcie albo ruch je przerywa. Na filmie odpowiedź przychodzi zawsze po 1,5 sekundy. W programie trwa to tyle, ile potrzebuje komputer.
+
 ## Bouncer, lot do rogu
 
 <img src="docs/assets/bouncer.gif" width="672" alt="Cebularz leci po narysowanej linii i trafia w róg, gdy licznik dochodzi do zera">
 
-Cebularz odbija się od krawędzi, a każdy czeka, aż trafi dokładnie w róg. Program wie, kiedy to nastąpi: podaje liczbę kroków i rysuje drogę. Po rozwinięciu ta droga jest linią prostą, która spotyka krawędź w każdej wielokrotności wolnej szerokości `a` i wolnej wysokości `b`. Róg to taki krok `t`, że `t = p (mod a)` i `t = q (mod b)`, a to jest chińskie twierdzenie o resztach. Rozwiązanie istnieje tylko wtedy, gdy `p - q` dzieli się przez `nwd(a, b)`. W niektórych oknach obrazek nigdy więc do rogu nie doleci i program o tym informuje. Test porównuje 500 przewidywań z prawdziwym lotem.
+Cebularz odbija się od krawędzi, a każdy czeka, aż trafi dokładnie w róg. Program wie, kiedy to nastąpi: podaje liczbę kroków i rysuje drogę, najwyżej 40 kolejnych odbić. Po rozwinięciu ta droga jest linią prostą, która spotyka krawędź w każdej wielokrotności wolnej szerokości `a` i wolnej wysokości `b`. Róg to taki krok `t`, że `t = p (mod a)` i `t = q (mod b)`, a to jest chińskie twierdzenie o resztach. Rozwiązanie istnieje tylko wtedy, gdy `p - q` dzieli się przez `nwd(a, b)`. W niektórych oknach obrazek nigdy więc do rogu nie doleci i program o tym informuje. Test porównuje 500 przewidywań z prawdziwym lotem.
 
 Gdy gra komputer, wybiera okna, w których róg wypada w ciągu 1500 kroków. Inaczej można by czekać kilka minut.
 
@@ -75,6 +77,8 @@ Dokładny wynik dzielenia liczb całkowitych z okresem w nawiasie: 1 : 7 = 0.(14
 | 2025: ścieżki w rodzaju `src/zdj/kolo.jpg`, program działał tylko z edytora | wszystko jest w jednym pliku jar |
 | 1.0.0: boty grały tylko na filmach, a przycisk Start nic nie robił | jest menu Start i strzałka na każdym pasku tytułu |
 | 1.0.0: przycisk szóstego okna na pasku zadań wchodził pod zegar | przyciski dzielą się miejscem, test sprawdza dwanaście okien |
+| 1.0.0: trudna podpowiedź zatrzymywała wszystkie okna, dopóki się nie znalazła | szukanie działa we własnym wątku i można je przerwać |
+| 1.0.0: białych numerów na jasnych kafelkach nie dało się odczytać | każdy numer ma pod sobą ciemne pole |
 
 Dwa stare programy używały obrazków znanej postaci i memów, dlatego ich nie publikuję. Układanka i dzielenie są w folderze [coursework](coursework) w niezmienionej postaci.
 
@@ -86,14 +90,14 @@ python tools/make_assets.py                               # wszystkie obrazki (n
 tools/package.sh                                          # folder z własną małą Javą, na Linuksie 82 MB
 ```
 
-Wyniki są zapisane w [results.json](results.json). 47 testów działa bez ekranu. Kamera `tools/Film.java` też go nie potrzebuje: porusza myszą, którą sama rysuje, i zapisuje obraz programu. CI otwiera również prawdziwe okno i buduje paczki na Linuksie, Windowsie i macOS. Nie są one podpisane.
+Wyniki są zapisane w [results.json](results.json). 62 testy działają bez ekranu. Kamera `tools/Film.java` też go nie potrzebuje: porusza myszą, którą sama rysuje, i zapisuje obraz programu. CI otwiera również prawdziwe okno i buduje paczki na Linuksie, Windowsie i macOS. Nie są one podpisane.
 
 ```
 src/main/java/pl/cebularz/games/
   fifteen/  memory/  bounce/  runner/  divide/   zasady, algorytmy i boty, bez grafiki
   ui/       rysowanie ostrych pikseli, okna, menu Start, pulpit
   App.java  jedyna klasa, która zna Swinga
-src/test/   47 testów
+src/test/   62 testy
 tools/      pomiary, kamera, obrazki z tej strony, paczki
 coursework/ dwa programy z 2025 roku
 ```

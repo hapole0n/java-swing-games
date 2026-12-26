@@ -82,7 +82,7 @@ def window(name, frames, steps, seed, *what, at=(96, 14), size):
 
 def fifteen():
     """A person: two hints, then Solve, then a board of 5 by 5 and Solve again."""
-    window("fifteen", 460, 4, 8, "0:200:20:person", "60@click:409:145", "110@click:409:145", "175@click:409:171", "720@click:409:83", "770@click:409:171", at=(200, 20), size=(250, 213))
+    window("fifteen", 490, 4, 8, "0:200:20:person", "60@click:409:145", "215@click:409:145", "365@click:409:171", "910@click:409:83", "965@click:409:171", at=(200, 20), size=(250, 213))
 
 
 def memory():

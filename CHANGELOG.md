@@ -3,12 +3,15 @@
 ## 1.1.0, 2026-12-26
 
 - A start menu, and an arrow in every title bar that lets the computer play. `--play` starts all five at once.
-- Bouncer draws the way to the next corner.
+- Bouncer draws the way to the next corner, at most 40 turns of it.
 - The desktop is as large as the window. On 840 by 460 all windows stand side by side.
 - The task bar raises windows, and its buttons no longer run under the clock.
 - A film of every program, taken by a camera that can move a mouse.
 - Packages with their own Java for Linux, Windows and macOS, built by the CI.
-- 47 tests.
+- A hint is calculated in another thread, so the other windows go on. A second click or a move stops the search.
+- A click into the window ends a running solution.
+- The numbers on the tiles have a dark box behind them.
+- 62 tests.
 
 ## 1.0.0, 2026-12-26
 

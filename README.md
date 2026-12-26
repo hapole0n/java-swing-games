@@ -19,7 +19,7 @@ You need JDK 21 and Maven, there are no other libraries. With `--play` all five 
 
 ## Fifteen
 
-<img src="docs/assets/fifteen.gif" width="672" alt="Two hints, then the program solves a board of 4 by 4 in 81 moves and one of 5 by 5 in 175 moves">
+<img src="docs/assets/fifteen.gif" width="672" alt="Two hints, each after a short search, then the program solves a board of 4 by 4 in 81 moves and one of 5 by 5 in 175 moves">
 
 **Why half of the puzzles had no solution.** The old program shuffled the tiles with `Collections.shuffle`. A slide to the left or to the right keeps the order of the tiles. A slide up or down carries one tile over n - 1 others. So on a 4 x 4 board the number of inversions (pairs in the wrong order) plus the row of the hole always keeps the same parity, whatever you do. A plain shuffle hits the right parity in one case out of two. The new program shuffles the same way and, if the parity is wrong, swaps two tiles once. Every solvable position stays equally likely.
 
@@ -37,11 +37,13 @@ A test walks through all 181 440 positions of the 3 x 3 puzzle and checks that t
 
 A line conflict means two tiles in their own row but in the wrong order. One of them has to step out and come back, which costs two more moves. On a random 4 x 4 board even the best guide can take too long, so after two million positions the hint comes from the second solver, the one behind `Solve`. It works line by line like a person, needs 85 moves on average on a 4 x 4 board and answers in a few milliseconds.
 
+The search has its own thread, so the other games go on, and a second click or a move stops it. In the film the answer always comes after 1.5 seconds. In the program it takes as long as your computer needs.
+
 ## Bouncer
 
 <img src="docs/assets/bouncer.gif" width="672" alt="A cebularz flies along a drawn line and hits the corner when the counter comes to zero">
 
-A cebularz, the onion bread from Lublin, bounces from the edges, and everybody waits for the moment when it hits a corner. The program knows when: it writes the number of steps and draws the way. Unfolded, the way is a straight line that meets an edge at every multiple of the free width `a`, and of the free height `b`. A corner is a step `t` with `t = p (mod a)` and `t = q (mod b)`. That is the Chinese remainder theorem. It has a solution only if `p - q` is a multiple of `gcd(a, b)`, so in some windows the picture never reaches a corner and the program says so. A test compares 500 predictions with the real flight.
+A cebularz, the onion bread from Lublin, bounces from the edges, and everybody waits for the moment when it hits a corner. The program knows when: it writes the number of steps and draws the way, at most the next 40 turns. Unfolded, the way is a straight line that meets an edge at every multiple of the free width `a`, and of the free height `b`. A corner is a step `t` with `t = p (mod a)` and `t = q (mod b)`. That is the Chinese remainder theorem. It has a solution only if `p - q` is a multiple of `gcd(a, b)`, so in some windows the picture never reaches a corner and the program says so. A test compares 500 predictions with the real flight.
 
 When the computer plays, it picks rooms in which a corner comes within 1 500 steps. Otherwise you could wait for minutes.
 
@@ -75,6 +77,8 @@ The exact result of a division of whole numbers, with the repeating digits in br
 | 2025: paths like `src/zdj/kolo.jpg`, the program started only from the editor | everything is in one jar file |
 | 1.0.0: the bots played only in the films, the Start button did nothing | a start menu and an arrow in every title bar |
 | 1.0.0: in the task bar the button of the sixth window ran under the clock | the buttons share the room, there is a test with twelve windows |
+| 1.0.0: a hard hint stopped all windows until it was found | the search runs in its own thread and can be stopped |
+| 1.0.0: white numbers on light tiles could not be read | every number has a dark box behind it |
 
 Two of the old programs used pictures of a known character and of internet memes, so I do not publish them. The puzzle and the division are in [coursework](coursework) as they were.
 
@@ -86,14 +90,14 @@ python tools/make_assets.py                               # all pictures (numpy,
 tools/package.sh                                          # a folder with its own small Java, 82 MB on Linux
 ```
 
-The results are stored in [results.json](results.json). 47 tests run without a display. The camera, `tools/Film.java`, needs none either: it moves a mouse that it draws itself and saves the screen of the program. The CI opens the real window too and builds the packages on Linux, Windows and macOS. They are not signed.
+The results are stored in [results.json](results.json). 62 tests run without a display. The camera, `tools/Film.java`, needs none either: it moves a mouse that it draws itself and saves the screen of the program. The CI opens the real window too and builds the packages on Linux, Windows and macOS. They are not signed.
 
 ```
 src/main/java/pl/cebularz/games/
   fifteen/  memory/  bounce/  runner/  divide/   rules, solvers and bots, without graphics
   ui/       drawing in hard pixels, windows, start menu, the desktop
   App.java  the only class that knows Swing
-src/test/   47 tests
+src/test/   62 tests
 tools/      measurements, the camera, pictures of this page, packages
 coursework/ two programs from 2025
 ```
